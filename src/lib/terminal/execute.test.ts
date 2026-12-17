@@ -15,7 +15,7 @@ const echoCommand: Command = {
   }),
 };
 const registry = createRegistry([echoCommand]);
-const run = (raw: string) => execute(raw, registry, portfolio);
+const run = (raw: string) => execute(raw, registry, { content: portfolio, menuOpen: false });
 
 describe("execute", () => {
   it("echoes the input, runs the command, then prints READY.", () => {

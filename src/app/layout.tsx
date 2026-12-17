@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { C64Screen } from "@/components/C64Screen/C64Screen";
+import { MenuGate } from "@/components/Menu/MenuGate";
 import { SiteNav } from "@/components/SiteNav/SiteNav";
 import { Terminal } from "@/components/Terminal/Terminal";
 import { portfolio } from "@/content/portfolio";
@@ -36,7 +37,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={c64.variable}>
       <body>
-        <C64Screen nav={<SiteNav />} footer={<Terminal />}>{children}</C64Screen>
+        {/*
+          SiteNav stays a Server Component (its links are in the HTML for
+          crawlers); the client-side MenuGate only decides if it's shown.
+        */}
+        <C64Screen
+          nav={
+            <MenuGate>
+              <SiteNav />
+            </MenuGate>
+          }
+          footer={<Terminal />}
+        >
+          {children}
+        </C64Screen>
       </body>
     </html>
   );

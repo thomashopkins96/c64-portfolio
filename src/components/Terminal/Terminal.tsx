@@ -4,7 +4,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { MENU_ID, menuStore } from "@/components/Menu/menuStore";
+import { useMenuOpen } from "@/components/Menu/useMenuOpen";
 import { portfolio } from "@/content/portfolio";
 import { registry } from "@/lib/terminal/commands";
 import { execute } from "@/lib/terminal/execute";
@@ -13,6 +15,7 @@ import { EffectType, LineKind, type CommandEffect, type OutputLine } from "@/lib
 import styles from "./Terminal.module.css";
 
 const INITIAL_LINES: OutputLine[] = [{ kind: LineKind.Output, text: READY }];
+const MENU_COMMAND = "MENU";
 
 /**
  * The C64 prompt, mounted once in the root layout so its output survives
@@ -21,6 +24,7 @@ const INITIAL_LINES: OutputLine[] = [{ kind: LineKind.Output, text: READY }];
  */
 export function Terminal() {
   const router = useRouter();
+  const menuOpen = useMenuOpen();
   const [lines, setLines] = useState<OutputLine[]>(INITIAL_LINES);
   const [input, setInput] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -52,6 +56,9 @@ export function Terminal() {
           router.push(effect.href);
         }, effect.delayMs);
         return;
+      case EffectType.SetMenu:
+        menuStore.setOpen(effect.open);
+        return;
       default: {
         // Exhaustiveness check: if a new effect type is added to the union
         // and not handled above, this line stops compiling.
@@ -61,19 +68,45 @@ export function Terminal() {
     }
   }
 
+  /** Typed and clicked commands share one path, so both show in the log. */
+  function runCommand(raw: string) {
+    cancelPendingNav();
+    const result = execute(raw, registry, { content: portfolio, menuOpen });
+    setLines((prev) => [...prev, ...result.lines]);
+    result.effects?.forEach(applyEffect);
+  }
+
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key !== "Enter") return;
     e.preventDefault();
-    cancelPendingNav();
-
-    const result = execute(input, registry, portfolio);
-    setLines((prev) => [...prev, ...result.lines]);
+    runCommand(input);
     setInput("");
-    result.effects?.forEach(applyEffect);
+  }
+
+  function handleMenuHint(e: MouseEvent<HTMLButtonElement>) {
+    // Don't let the click bubble to the screen's focus-the-input handler,
+    // which would pop up the keyboard on phones.
+    e.stopPropagation();
+    runCommand(MENU_COMMAND);
   }
 
   return (
     <div className={styles.terminal} onClick={() => inputRef.current?.focus()}>
+      {/*
+        The discoverable, no-typing way in: a real button that runs MENU for
+        you (so you see the command and can learn it). aria-expanded tells
+        screen readers whether the menu it controls is open.
+      */}
+      <button
+        type="button"
+        className={styles.hint}
+        onClick={handleMenuHint}
+        aria-expanded={menuOpen}
+        aria-controls={MENU_ID}
+      >
+        Type {MENU_COMMAND} or click here to {menuOpen ? "hide" : "show"} the menu
+      </button>
+
       {/* role="log" + aria-live: screen readers announce new output lines. */}
       <div role="log" aria-live="polite" aria-label="Terminal output">
         {/* Index keys are safe: lines are only ever appended or cleared. */}
@@ -91,7 +124,7 @@ export function Terminal() {
         value={input}
         onChange={(e) => setInput(e.target.value)}
         onKeyDown={handleKeyDown}
-        aria-label={'BASIC command, for example LOAD "SKILLS",8'}
+        aria-label={'BASIC command, for example MENU or LOAD "SKILLS",8'}
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}

@@ -4,7 +4,7 @@ import { C64Error } from "../messages";
 import { EffectType, LineKind, type CommandContext } from "../types";
 import { LOAD_DELAY_MS, loadCommand } from "./load";
 
-const ctx: CommandContext = { content: portfolio, commands: [] };
+const ctx: CommandContext = { content: portfolio, commands: [], menuOpen: false };
 const run = (...args: string[]) => loadCommand.run(args, ctx);
 const texts = (...args: string[]) => run(...args).lines.map((l) => l.text);
 

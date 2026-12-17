@@ -44,6 +44,7 @@ export interface ParsedInput {
 export const EffectType = {
   Clear: "clear",
   Navigate: "navigate",
+  SetMenu: "setMenu",
 } as const;
 
 export type CommandEffect =
@@ -53,7 +54,8 @@ export type CommandEffect =
       href: string;
       /** Pause so the user can read the LOADING lines first. */
       delayMs: number;
-    };
+    }
+  | { type: typeof EffectType.SetMenu; open: boolean };
 
 export interface CommandResult {
   lines: OutputLine[];
@@ -64,6 +66,8 @@ export interface CommandResult {
 export interface CommandContext {
   content: PortfolioContent;
   commands: readonly Command[];
+  /** Current UI state commands may read (never mutate: return an effect). */
+  menuOpen: boolean;
 }
 
 export interface Command {

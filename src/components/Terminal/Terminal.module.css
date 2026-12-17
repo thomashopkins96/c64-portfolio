@@ -12,6 +12,31 @@
   margin: 0;
 }
 
+/*
+ * The menu hint: a real <button> made to look like a line of C64 text.
+ * Reset the browser's button styles, keep a 44px touch target and a
+ * visible focus ring.
+ */
+.hint {
+  display: block;
+  min-height: 44px;
+  margin: 0 0 0.5em;
+  padding: 0.25em 0;
+  border: 0;
+  background: none;
+  color: var(--c64-highlight);
+  font: inherit;
+  text-transform: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.hint:focus-visible {
+  outline: 2px solid var(--c64-highlight);
+  outline-offset: 2px;
+}
+
 /* Visually hidden but still focusable and readable by screen readers. */
 .hiddenInput {
   position: absolute;
