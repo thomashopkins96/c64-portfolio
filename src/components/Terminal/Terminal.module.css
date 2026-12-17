@@ -10,6 +10,8 @@
 
 .terminal p {
   margin: 0;
+  /* Blank output lines (like HELP's spacer) keep one line of height. */
+  min-height: calc(var(--c64-line-height) * 1em);
 }
 
 /*

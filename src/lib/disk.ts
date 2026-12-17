@@ -5,7 +5,7 @@
  *   3    "PROJECTS"         PRG
  *   658 BLOCKS FREE.
  *
- * Pure data in, strings out; the DiskDirectory component only renders it.
+ * Pure data in, strings out; used by LOAD "$",8 in the terminal.
  */
 
 /** A 1541 disk block holds 254 data bytes; a formatted disk has 664 free. */
