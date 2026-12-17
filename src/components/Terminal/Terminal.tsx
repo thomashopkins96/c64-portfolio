@@ -12,6 +12,7 @@ import { registry } from "@/lib/terminal/commands";
 import { execute } from "@/lib/terminal/execute";
 import { READY } from "@/lib/terminal/messages";
 import { EffectType, LineKind, type CommandEffect, type OutputLine } from "@/lib/terminal/types";
+import { classifyTarget, shouldCaptureKey } from "./keyCapture";
 import styles from "./Terminal.module.css";
 
 const INITIAL_LINES: OutputLine[] = [{ kind: LineKind.Output, text: READY }];
@@ -39,6 +40,23 @@ export function Terminal() {
 
   // Clean up a pending timer if the component ever unmounts.
   useEffect(() => cancelPendingNav, []);
+
+  // Like a real C64, typing always goes to the prompt: printable keys
+  // pressed while focus is elsewhere (page body, the menu hint...) are
+  // added to the input and focus moves there. See keyCapture.ts for the
+  // exceptions (shortcuts, other text fields, Space/Enter on buttons).
+  useEffect(() => {
+    function captureKey(e: globalThis.KeyboardEvent) {
+      const prompt = inputRef.current;
+      if (!prompt || e.defaultPrevented) return;
+      if (!shouldCaptureKey(e, classifyTarget(e.target, prompt))) return;
+      e.preventDefault();
+      setInput((prev) => prev + e.key);
+      prompt.focus();
+    }
+    document.addEventListener("keydown", captureKey);
+    return () => document.removeEventListener("keydown", captureKey);
+  }, []);
 
   // Keep the prompt in view as output grows.
   useEffect(() => {
