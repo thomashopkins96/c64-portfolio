@@ -68,7 +68,7 @@ export function Terminal() {
     }
   }
 
-  /** Typed and clicked commands share one path, so both show in the log. */
+  /** Run a typed command: show its output in the log and apply effects. */
   function runCommand(raw: string) {
     cancelPendingNav();
     const result = execute(raw, registry, { content: portfolio, menuOpen });
@@ -87,14 +87,18 @@ export function Terminal() {
     // Don't let the click bubble to the screen's focus-the-input handler,
     // which would pop up the keyboard on phones.
     e.stopPropagation();
-    runCommand(MENU_COMMAND);
+    // Same toggle logic as typing MENU, but silent: only the effects are
+    // applied, so clicking doesn't fill the screen with MENU / READY. lines.
+    // It also doesn't cancel a pending LOAD, unlike a typed command.
+    const result = execute(MENU_COMMAND, registry, { content: portfolio, menuOpen });
+    result.effects?.forEach(applyEffect);
   }
 
   return (
     <div className={styles.terminal} onClick={() => inputRef.current?.focus()}>
       {/*
-        The discoverable, no-typing way in: a real button that runs MENU for
-        you (so you see the command and can learn it). aria-expanded tells
+        The discoverable, no-typing way in: a real button that toggles the
+        menu (the label teaches the MENU command). aria-expanded tells
         screen readers whether the menu it controls is open.
       */}
       <button
