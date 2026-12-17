@@ -1,7 +1,8 @@
-import { buildDirectory, type DiskFile } from "@/lib/disk";
+import type { DiskFile } from "@/lib/disk";
 import { allFiles, findFile } from "@/lib/siteFiles";
 import { C64Error, error, output } from "../messages";
 import { EffectType, type Command, type CommandResult, type OutputLine } from "../types";
+import { directoryLines } from "./directory";
 
 /** C64 device numbers: 1 is the Datasette tape drive, 8 the first disk drive. */
 export const Device = {
@@ -43,7 +44,7 @@ export const loadCommand: Command = {
 
     if (device === Device.Disk) {
       if (name === "") return fail(C64Error.MissingFileName);
-      if (name === DIRECTORY_FILE) return { lines: listDirectory(ctx.content.name, files) };
+      if (name === DIRECTORY_FILE) return { lines: directoryLines(ctx.content) };
     }
     return loadFile(name, device, files);
   },
@@ -81,13 +82,4 @@ function loadFile(name: string, device: Device, files: readonly DiskFile[]): Com
 
 function fail(message: C64Error): CommandResult {
   return { lines: [error(message)] };
-}
-
-function listDirectory(diskName: string, files: readonly DiskFile[]): OutputLine[] {
-  const dir = buildDirectory(diskName, files);
-  return [
-    output(dir.header),
-    ...dir.rows.map((row) => output(`${row.blocks}"${row.name}"${row.padding}${row.type}`)),
-    output(dir.footer),
-  ];
 }

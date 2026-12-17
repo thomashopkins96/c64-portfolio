@@ -10,6 +10,7 @@ import { useMenuOpen } from "@/components/Menu/useMenuOpen";
 import { portfolio } from "@/content/portfolio";
 import { registry } from "@/lib/terminal/commands";
 import { execute } from "@/lib/terminal/execute";
+import { emptyHistory, historyDown, historyUp, pushHistory } from "@/lib/terminal/history";
 import { READY } from "@/lib/terminal/messages";
 import { EffectType, LineKind, type CommandEffect, type OutputLine } from "@/lib/terminal/types";
 import { classifyTarget, shouldCaptureKey } from "./keyCapture";
@@ -32,6 +33,8 @@ export function Terminal() {
   // A pending LOAD navigation. Kept in a ref (not state) because changing
   // it shouldn't re-render; cleared if another command runs first.
   const pendingNav = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // ↑/↓ history. A ref, not state: only the prompt text it produces is shown.
+  const history = useRef(emptyHistory);
 
   const cancelPendingNav = () => {
     if (pendingNav.current) clearTimeout(pendingNav.current);
@@ -66,7 +69,8 @@ export function Terminal() {
   function applyEffect(effect: CommandEffect) {
     switch (effect.type) {
       case EffectType.Clear:
-        setLines([]);
+        // Like the C64: an empty screen with READY. at the top.
+        setLines(INITIAL_LINES);
         return;
       case EffectType.Navigate:
         pendingNav.current = setTimeout(() => {
@@ -95,10 +99,23 @@ export function Terminal() {
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    runCommand(input);
-    setInput("");
+    switch (e.key) {
+      case "Enter":
+        e.preventDefault();
+        history.current = pushHistory(history.current, input);
+        runCommand(input);
+        setInput("");
+        return;
+      case "ArrowUp":
+      case "ArrowDown": {
+        // preventDefault stops the browser moving the caret to the start/end.
+        e.preventDefault();
+        const step = (e.key === "ArrowUp" ? historyUp : historyDown)(history.current, input);
+        history.current = step.state;
+        setInput(step.value);
+        return;
+      }
+    }
   }
 
   function handleMenuHint(e: MouseEvent<HTMLButtonElement>) {

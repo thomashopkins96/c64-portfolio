@@ -7,6 +7,9 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    // .test.tsx files are component tests; each opts into a simulated
+    // browser with a `// @vitest-environment jsdom` comment at the top, so
+    // the pure .test.ts suites keep running in fast plain Node.
+    include: ["src/**/*.test.{ts,tsx}"],
   },
 });
