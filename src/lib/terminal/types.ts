@@ -37,13 +37,23 @@ export interface ParsedInput {
  * they return data describing what should happen and the UI decides how.
  *
  * This is a "discriminated union": the `type` field tells TS which shape
- * you have, so inside `if (effect.type === "setBorderColor")` TS knows
- * `effect.color` exists.
+ * you have, so inside `if (effect.type === "navigate")` TS knows
+ * `effect.href` exists. (Easter-egg effects like reboot/setBorderColor get
+ * added back when those commands exist, not before.)
  */
+export const EffectType = {
+  Clear: "clear",
+  Navigate: "navigate",
+} as const;
+
 export type CommandEffect =
-  | { type: "clear" }
-  | { type: "reboot" }
-  | { type: "setBorderColor"; color: number };
+  | { type: typeof EffectType.Clear }
+  | {
+      type: typeof EffectType.Navigate;
+      href: string;
+      /** Pause so the user can read the LOADING lines first. */
+      delayMs: number;
+    };
 
 export interface CommandResult {
   lines: OutputLine[];

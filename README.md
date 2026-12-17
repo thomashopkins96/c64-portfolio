@@ -44,7 +44,9 @@ enhancement for navigation.
 
 - [x] P1: Foundation: SEO-focused content model, site config, parser + registry, C64 screen shell
 - [x] P2: Crawlable routes (`/projects/[slug]`, `/skills`, `/experience`) + metadata, JSON-LD, sitemap, robots, OG image
-- [ ] P3: Terminal navigation: `HELP`, `LIST`, `LOAD "<NAME>",8`, `CLR`, history, component tests
+- [ ] P3: Terminal navigation
+  - [x] `LOAD "<NAME>",8` (disk), `LOAD "<NAME>"` (tape: PRESS PLAY ON TAPE), `LOAD "$",8`, wildcards, `?SYNTAX  ERROR`
+  - [ ] `LIST`, `CLR`, command history, component tests
 - [ ] P4: Boot sequence (first visit per session, skippable, reduced-motion aware)
 - [ ] P5: Deploy to Vercel (set `NEXT_PUBLIC_SITE_URL`)
 

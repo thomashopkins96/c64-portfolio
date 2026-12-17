@@ -41,6 +41,14 @@ describe("parseInput", () => {
     expect(parseInput('LOAD "AB"CD')?.args).toEqual(["ABCD"]);
   });
 
+  it("splits the command name from a quote with no space", () => {
+    expect(parseInput('LOAD"SKILLS",8')).toEqual({
+      name: "LOAD",
+      args: ["SKILLS", "8"],
+      raw: 'LOAD"SKILLS",8',
+    });
+  });
+
   it("ignores repeated separators instead of producing empty args", () => {
     expect(parseInput("POKE 53280,, 0")?.args).toEqual(["53280", "0"]);
   });

@@ -2,10 +2,10 @@ import { DiskDirectory } from "@/components/DiskDirectory/DiskDirectory";
 import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { portfolio } from "@/content/portfolio";
 import { buildDirectory } from "@/lib/disk";
-import { sections } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { personJsonLd } from "@/lib/seo/jsonld";
 import { site } from "@/lib/site";
+import { sectionFiles } from "@/lib/siteFiles";
 
 export const metadata = pageMetadata({
   description: portfolio.tagline,
@@ -13,18 +13,7 @@ export const metadata = pageMetadata({
   type: "profile",
 });
 
-// Each "file" is sized from the content it leads to, so the listing changes
-// as real content is added.
-const sectionText: Record<string, string> = {
-  PROJECTS: JSON.stringify(portfolio.projects),
-  SKILLS: JSON.stringify([portfolio.skills, portfolio.certifications]),
-  EXPERIENCE: JSON.stringify(portfolio.experience),
-};
-
-const directory = buildDirectory(
-  portfolio.name,
-  sections.map((s) => ({ name: s.name, href: s.href, text: sectionText[s.name] ?? "" })),
-);
+const directory = buildDirectory(portfolio.name, sectionFiles(portfolio));
 
 // Server Component: rendered to static HTML at build time.
 export default function Home() {

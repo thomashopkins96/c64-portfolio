@@ -38,6 +38,9 @@ function tokenize(line: string): string[] {
 
   for (const ch of line) {
     if (ch === '"') {
+      // An opening quote starts a new token, so LOAD"X",8 (no space, as
+      // C64 users usually typed it) parses like LOAD "X",8.
+      if (!inQuotes && current !== "") flush();
       inQuotes = !inQuotes;
       hasToken = true;
     } else if (!inQuotes && isSeparator(ch)) {
