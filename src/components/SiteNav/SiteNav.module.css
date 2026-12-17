@@ -1,0 +1,7 @@
+.nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2ch;
+  list-style: none;
+  padding: 0;
+}

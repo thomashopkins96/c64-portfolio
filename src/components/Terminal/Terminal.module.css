@@ -1,0 +1,44 @@
+/*
+ * CSS Modules: class names here are scoped to this component automatically.
+ * Colours and type size come from the tokens in app/globals.css.
+ */
+.terminal {
+  position: relative;
+  cursor: text;
+  white-space: pre-wrap;
+}
+
+.terminal p {
+  margin: 0;
+}
+
+/* Visually hidden but still focusable and readable by screen readers. */
+.hiddenInput {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  /* iOS Safari zooms the page when an input under 16px gets focus. */
+  font-size: 16px;
+}
+
+.cursor {
+  display: inline-block;
+  width: 1ch;
+  height: 1em;
+  background: var(--c64-text);
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}

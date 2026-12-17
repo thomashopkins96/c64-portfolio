@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# C64 Portfolio
 
-## Getting Started
+A Commodore 64-themed technical SEO + engineering portfolio.
+Built with Next.js (App Router) + TypeScript, deployed on Vercel.
 
-First, run the development server:
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev        # http://localhost:3000
+npm test           # vitest in watch mode
+npm run typecheck
+npm run lint
+uv run scripts/build_og_font.py   # rebuild the social-card font (rarely needed)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to `.env.local` before running a local production build.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Architecture
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  content/portfolio.ts      WHAT the site says (typed data, no UI)
+  content/queries.ts        pure lookups over content
+  lib/site.ts               env-driven site URL (canonicals, sitemap)
+  lib/routes.ts             every URL path, in one table
+  lib/seo/                  metadata, JSON-LD builders, social card renderer
+  lib/disk.ts               C64 disk-directory listing (LOAD "$",8)
+  lib/terminal/             HOW commands work (pure TS, no React)
+    types.ts                contracts: Command, CommandResult, CommandEffect
+    parser.ts               raw text -> ParsedInput
+    registry.ts             name -> Command lookup
+    commands/               one file per command (help.ts is the example)
+  components/C64Screen/     server-rendered C64 frame (crawlable)
+  components/Terminal/      interactive prompt (client component)
+  app/                      Next.js routes
+```
 
-## Learn More
+Dependencies point one way: `components -> lib -> content`. Never the reverse.
 
-To learn more about Next.js, take a look at the following resources:
+## Roadmap
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Server-rendered, crawlable pages with a C64 skin; the terminal is a progressive
+enhancement for navigation.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [x] P1: Foundation: SEO-focused content model, site config, parser + registry, C64 screen shell
+- [x] P2: Crawlable routes (`/projects/[slug]`, `/skills`, `/experience`) + metadata, JSON-LD, sitemap, robots, OG image
+- [ ] P3: Terminal navigation: `HELP`, `LIST`, `LOAD "<NAME>",8`, `CLR`, history, component tests
+- [ ] P4: Boot sequence (first visit per session, skippable, reduced-motion aware)
+- [ ] P5: Deploy to Vercel (set `NEXT_PUBLIC_SITE_URL`)
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Later: CRT effects, SID-style sounds, easter eggs (`POKE 53280,n`, `SYS 64738`), blog.

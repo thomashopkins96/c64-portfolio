@@ -1,0 +1,70 @@
+.border {
+  min-height: 100dvh;
+  padding: 4vmin;
+  background: var(--c64-light-blue);
+}
+
+.screen {
+  min-height: calc(100dvh - 8vmin);
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 1.5em;
+  background: var(--c64-blue);
+  color: var(--c64-text);
+  font-family: var(--font-c64), monospace;
+  font-size: var(--c64-font-size);
+  line-height: var(--c64-line-height);
+  /* Visual only: the DOM text stays mixed case for readers and snippets. */
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Normalise semantic elements to the C64's single type size. */
+.screen :is(h1, h2, h3, p, ul, ol, dl, dd) {
+  font-size: 1em;
+  font-weight: normal;
+  margin: 0 0 1em;
+}
+
+.screen :is(ul, ol) {
+  padding-left: 2ch;
+}
+
+.screen a {
+  color: var(--c64-highlight);
+}
+
+.screen a:focus-visible {
+  outline: 2px solid var(--c64-highlight);
+  outline-offset: 2px;
+}
+
+.banner {
+  text-align: center;
+  margin-bottom: 1em;
+}
+
+.banner p {
+  margin: 0;
+}
+
+.main {
+  flex: 1;
+}
+
+/* Hidden until focused by keyboard users. */
+.skipLink {
+  position: absolute;
+  left: -9999px;
+}
+
+.skipLink:focus {
+  left: 1rem;
+  top: 1rem;
+  padding: 0.5em;
+  background: var(--c64-blue);
+  color: var(--c64-highlight);
+  z-index: 10;
+}

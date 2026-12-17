@@ -1,69 +1,68 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import { DiskDirectory } from "@/components/DiskDirectory/DiskDirectory";
+import { JsonLd } from "@/components/JsonLd/JsonLd";
+import { portfolio } from "@/content/portfolio";
+import { buildDirectory } from "@/lib/disk";
+import { sections } from "@/lib/routes";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { personJsonLd } from "@/lib/seo/jsonld";
+import { site } from "@/lib/site";
 
+export const metadata = pageMetadata({
+  description: portfolio.tagline,
+  path: "/",
+  type: "profile",
+});
+
+// Each "file" is sized from the content it leads to, so the listing changes
+// as real content is added.
+const sectionText: Record<string, string> = {
+  PROJECTS: JSON.stringify(portfolio.projects),
+  SKILLS: JSON.stringify([portfolio.skills, portfolio.certifications]),
+  EXPERIENCE: JSON.stringify(portfolio.experience),
+};
+
+const directory = buildDirectory(
+  portfolio.name,
+  sections.map((s) => ({ name: s.name, href: s.href, text: sectionText[s.name] ?? "" })),
+);
+
+// Server Component: rendered to static HTML at build time.
 export default function Home() {
+  const { contact } = portfolio;
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <JsonLd data={personJsonLd(portfolio, site.url)} />
+      <h1>
+        {portfolio.name}: {portfolio.headline}
+      </h1>
+      {portfolio.about.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+
+      <h2>Directory</h2>
+      <p aria-hidden="true">LOAD &quot;$&quot;,8</p>
+      <DiskDirectory directory={directory} label="Site sections" />
+
+      <h2>Contact</h2>
+      <ul>
+        <li>
+          Email: <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        </li>
+        {contact.github && (
+          <li>
+            <a href={contact.github} rel="me">
+              GitHub
+            </a>
+          </li>
+        )}
+        {contact.linkedin && (
+          <li>
+            <a href={contact.linkedin} rel="me">
+              LinkedIn
+            </a>
+          </li>
+        )}
+      </ul>
+    </>
   );
 }
