@@ -7,6 +7,7 @@ describe("siteFiles", () => {
 
   it("lists sections first, then projects by uppercased slug", () => {
     expect(files.map((f) => f.name)).toEqual([
+      "ABOUT",
       "PROJECTS",
       "SKILLS",
       "EXPERIENCE",
@@ -27,7 +28,7 @@ describe("siteFiles", () => {
 
     it("supports a trailing * prefix wildcard", () => {
       expect(findFile(files, "SITE*")?.href).toBe("/projects/site-crawler");
-      expect(findFile(files, "*")?.name).toBe("PROJECTS");
+      expect(findFile(files, "*")?.name).toBe("ABOUT");
     });
 
     it("returns undefined when nothing matches", () => {

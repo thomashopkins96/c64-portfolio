@@ -15,6 +15,7 @@ import { site } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     routes.home,
+    routes.about,
     routes.projects,
     ...listProjects(portfolio).map((p) => routes.project(p.slug)),
     routes.skills,

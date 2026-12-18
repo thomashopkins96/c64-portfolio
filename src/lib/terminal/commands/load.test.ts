@@ -61,7 +61,7 @@ describe("LOAD from tape (no device, or ,1)", () => {
   it("loads the first file when no name is given", () => {
     const result = run();
     expect(result.lines.map((l) => l.text)).toContain("SEARCHING");
-    expect(result.lines.map((l) => l.text)).toContain("FOUND PROJECTS");
+    expect(result.lines.map((l) => l.text)).toContain("FOUND ABOUT");
   });
 
   it("reports a missing file after the tape prompt", () => {

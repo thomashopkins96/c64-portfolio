@@ -32,7 +32,7 @@ src/
     commands/               one file per command (help.ts is the example)
   components/C64Screen/     server-rendered C64 frame (crawlable)
   components/Terminal/      interactive prompt (client component)
-  app/                      Next.js routes
+  app/                      Next.js routes (`/` is just the C64 screen; bio on `/about`)
 ```
 
 Dependencies point one way: `components -> lib -> content`. Never the reverse.
@@ -43,10 +43,10 @@ Server-rendered, crawlable pages with a C64 skin; the terminal is a progressive
 enhancement for navigation.
 
 - [x] P1: Foundation: SEO-focused content model, site config, parser + registry, C64 screen shell
-- [x] P2: Crawlable routes (`/projects/[slug]`, `/skills`, `/experience`) + metadata, JSON-LD, sitemap, robots, OG image
+- [x] P2: Crawlable routes (`/about`, `/projects/[slug]`, `/skills`, `/experience`) + metadata, JSON-LD, sitemap, robots, OG image
 - [x] P3: Terminal navigation
   - [x] `LOAD "<NAME>",8` (disk), `LOAD "<NAME>"` (tape: PRESS PLAY ON TAPE), `LOAD "$",8`, wildcards, `?SYNTAX  ERROR`
-  - [x] `HELP` (commands + pages), `MENU` (hidden nav + clickable hint), `LIST`, `CLR`
+  - [x] `HELP` (commands + pages), `MENU` (hidden nav + clickable menu button in the HELP hint), `LIST`, `CLR`
   - [x] ↑/↓ command history, typing reaches the prompt from anywhere, component tests
 - [ ] P4: Boot sequence (first visit per session, skippable, reduced-motion aware)
 - [ ] P5: Deploy to Vercel (set `NEXT_PUBLIC_SITE_URL`)

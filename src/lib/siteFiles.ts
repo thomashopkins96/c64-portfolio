@@ -1,7 +1,6 @@
 /**
  * The site as a C64 floppy disk: every page a visitor can LOAD is a "file".
- * Shared by the home page's directory listing and the terminal's LOAD
- * command, so both always agree on names and sizes.
+ * Shared by the terminal's LIST, HELP and LOAD commands, so both always agree on names and sizes.
  */
 import type { PortfolioContent } from "@/content/portfolio";
 import { listProjects } from "@/content/queries";
@@ -12,6 +11,10 @@ import { routes, sections } from "@/lib/routes";
 // changes as real content is added.
 function sectionText(content: PortfolioContent, name: string): string {
   switch (name) {
+    case "ABOUT": {
+      const { name, headline, tagline, about, contact } = content;
+      return JSON.stringify([name, headline, tagline, about, contact]);
+    }
     case "PROJECTS":
       return JSON.stringify(content.projects);
     case "SKILLS":

@@ -50,10 +50,6 @@
   margin: 0;
 }
 
-.main {
-  flex: 1;
-}
-
 /* Hidden until focused by keyboard users. */
 .skipLink {
   position: absolute;

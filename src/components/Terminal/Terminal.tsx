@@ -132,19 +132,22 @@ export function Terminal() {
   return (
     <div className={styles.terminal} onClick={() => inputRef.current?.focus()}>
       {/*
-        The discoverable, no-typing way in: a real button that toggles the
-        menu (the label teaches the MENU command). aria-expanded tells
-        screen readers whether the menu it controls is open.
+        The hint teaches HELP; the button is the no-typing way in for people
+        who don't use command lines. aria-expanded tells screen readers
+        whether the menu it controls is open.
       */}
-      <button
-        type="button"
-        className={styles.hint}
-        onClick={handleMenuHint}
-        aria-expanded={menuOpen}
-        aria-controls={MENU_ID}
-      >
-        Type {MENU_COMMAND} or click here to {menuOpen ? "hide" : "show"} the menu
-      </button>
+      <p className={styles.hint}>
+        Type HELP for commands or{" "}
+        <button
+          type="button"
+          className={styles.menuButton}
+          onClick={handleMenuHint}
+          aria-expanded={menuOpen}
+          aria-controls={MENU_ID}
+        >
+          {menuOpen ? "hide" : "show"} the menu
+        </button>
+      </p>
 
       {/* role="log" + aria-live: screen readers announce new output lines. */}
       <div role="log" aria-live="polite" aria-label="Terminal output">

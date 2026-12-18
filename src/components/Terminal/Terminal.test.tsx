@@ -117,6 +117,12 @@ describe("Terminal", () => {
     expect(nav()).toBeNull();
   });
 
+  it("the hint points to HELP and offers a menu button", () => {
+    setup();
+    expect(screen.getByText(/type help for commands/i)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "show the menu" })).toBeTruthy();
+  });
+
   it("the hint button toggles the menu silently", async () => {
     const { user, logLines } = setup();
     const hint = screen.getByRole("button", { name: /show the menu/i });

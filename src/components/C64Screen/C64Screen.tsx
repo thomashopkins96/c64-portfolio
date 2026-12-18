@@ -28,7 +28,7 @@ export function C64Screen({ children, nav, footer }: C64ScreenProps) {
           <p>64K RAM system 38911 basic bytes free</p>
         </div>
         {nav}
-        <main id={MAIN_CONTENT_ID} className={styles.main}>
+        <main id={MAIN_CONTENT_ID}>
           {children}
         </main>
         {footer}

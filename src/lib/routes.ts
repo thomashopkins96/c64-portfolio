@@ -5,6 +5,7 @@
  */
 export const routes = {
   home: "/",
+  about: "/about",
   projects: "/projects",
   project: (slug: string) => `/projects/${slug}`,
   skills: "/skills",
@@ -20,6 +21,7 @@ export interface Section {
 
 /** Top-level sections, in display order. */
 export const sections: readonly Section[] = [
+  { name: "ABOUT", label: "About", href: routes.about },
   { name: "PROJECTS", label: "Projects", href: routes.projects },
   { name: "SKILLS", label: "Skills & certifications", href: routes.skills },
   { name: "EXPERIENCE", label: "Experience", href: routes.experience },
