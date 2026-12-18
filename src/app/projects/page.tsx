@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { portfolio, projectCategoryLabels } from "@/content/portfolio";
 import { listProjects } from "@/content/queries";
 import { routes } from "@/lib/routes";
@@ -14,12 +13,6 @@ export const metadata = pageMetadata({
 export default function ProjectsPage() {
   return (
     <>
-      <Breadcrumbs
-        crumbs={[
-          { name: "Home", path: routes.home },
-          { name: "Projects", path: routes.projects },
-        ]}
-      />
       <h1>Projects</h1>
       {listProjects(portfolio).map((project) => (
         <article key={project.slug}>

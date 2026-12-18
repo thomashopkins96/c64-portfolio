@@ -76,30 +76,6 @@ export function projectJsonLd(project: Project, siteUrl: URL): SoftwareSourceCod
   };
 }
 
-export interface Crumb {
-  name: string;
-  path: string;
-}
-
-export interface BreadcrumbListLd {
-  "@context": typeof CONTEXT;
-  "@type": "BreadcrumbList";
-  itemListElement: { "@type": "ListItem"; position: number; name: string; item: string }[];
-}
-
-export function breadcrumbJsonLd(crumbs: readonly Crumb[], siteUrl: URL): BreadcrumbListLd {
-  return {
-    "@context": CONTEXT,
-    "@type": "BreadcrumbList",
-    itemListElement: crumbs.map((crumb, i) => ({
-      "@type": "ListItem",
-      position: i + 1, // schema.org positions are 1-based
-      name: crumb.name,
-      item: new URL(crumb.path, siteUrl).href,
-    })),
-  };
-}
-
 /**
  * Serialize for a <script type="application/ld+json"> tag. JSON.stringify
  * doesn't escape "<", so content containing "</script>" could break out of

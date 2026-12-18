@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { portfolio, projectCategoryLabels } from "@/content/portfolio";
 import { getProjectBySlug, listProjects } from "@/content/queries";
@@ -45,13 +44,6 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
   return (
     <article>
-      <Breadcrumbs
-        crumbs={[
-          { name: "Home", path: routes.home },
-          { name: "Projects", path: routes.projects },
-          { name: project.title, path: routes.project(project.slug) },
-        ]}
-      />
       <JsonLd data={projectJsonLd(project, site.url)} />
 
       <h1>{project.title}</h1>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { portfolio, ProjectCategory, type Project } from "@/content/portfolio";
-import { breadcrumbJsonLd, personJsonLd, projectJsonLd, serializeJsonLd } from "./jsonld";
+import { personJsonLd, projectJsonLd, serializeJsonLd } from "./jsonld";
 
 const siteUrl = new URL("https://me.dev");
 
@@ -45,22 +45,6 @@ describe("projectJsonLd", () => {
     expect("codeRepository" in projectJsonLd(project, siteUrl)).toBe(false);
     const withRepo = projectJsonLd({ ...project, repoUrl: "https://github.com/me/x" }, siteUrl);
     expect(withRepo.codeRepository).toBe("https://github.com/me/x");
-  });
-});
-
-describe("breadcrumbJsonLd", () => {
-  it("numbers items from 1 with absolute URLs", () => {
-    const ld = breadcrumbJsonLd(
-      [
-        { name: "Home", path: "/" },
-        { name: "Projects", path: "/projects" },
-      ],
-      siteUrl,
-    );
-    expect(ld.itemListElement.map((i) => [i.position, i.item])).toEqual([
-      [1, "https://me.dev/"],
-      [2, "https://me.dev/projects"],
-    ]);
   });
 });
 

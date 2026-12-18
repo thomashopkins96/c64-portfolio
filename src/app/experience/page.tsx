@@ -1,4 +1,3 @@
-import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { portfolio } from "@/content/portfolio";
 import { routes } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -12,12 +11,6 @@ export const metadata = pageMetadata({
 export default function ExperiencePage() {
   return (
     <>
-      <Breadcrumbs
-        crumbs={[
-          { name: "Home", path: routes.home },
-          { name: "Experience", path: routes.experience },
-        ]}
-      />
       <h1>Experience</h1>
       {portfolio.experience.map((job) => (
         <section key={`${job.company}-${job.period}`}>

@@ -1,4 +1,3 @@
-import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { portfolio } from "@/content/portfolio";
 import { routes } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -15,12 +14,6 @@ export const metadata = pageMetadata({
 export default function SkillsPage() {
   return (
     <>
-      <Breadcrumbs
-        crumbs={[
-          { name: "Home", path: routes.home },
-          { name: "Skills & certifications", path: routes.skills },
-        ]}
-      />
       <h1>Skills &amp; certifications</h1>
 
       {portfolio.skills.map((group) => (
