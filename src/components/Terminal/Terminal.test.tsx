@@ -8,30 +8,42 @@ import { LOAD_DELAY_MS } from "@/lib/terminal/commands/load";
 import { Terminal } from "./Terminal";
 
 // vi.mock is hoisted above the imports, so the fake router it returns has
-// to be created with vi.hoisted (which is hoisted too).
-const router = vi.hoisted(() => ({ push: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
+// to be created with vi.hoisted (which is hoisted too). `pathname` stands
+// in for the current URL; tests change it and rerender to "navigate".
+const router = vi.hoisted(() => ({ push: vi.fn(), pathname: "/" }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => router,
+  usePathname: () => router.pathname,
+}));
 
 function setup() {
   // Fake timers drive the LOAD delay. `delay: null` makes user-event type
   // without its own setTimeout pauses, which would never fire while the
   // clock is faked.
   const user = userEvent.setup({ delay: null, advanceTimers: vi.advanceTimersByTime });
-  render(
+  // A function, so each render gets a new element: React skips re-rendering
+  // an element that is the same object as last time.
+  const ui = () => (
     <>
       <MenuGate>
         <nav aria-label="Main">menu links</nav>
       </MenuGate>
       <Terminal />
-    </>,
+    </>
   );
+  const { rerender } = render(ui());
+  /** Simulate Next.js navigating to `path`: new pathname, same mounted Terminal. */
+  const navigate = (path: string) => {
+    router.pathname = path;
+    rerender(ui());
+  };
   const prompt = screen.getByRole("textbox", { name: /BASIC command/ });
   const log = screen.getByRole("log");
   /** Type a command and press Enter. */
   const run = (command: string) => user.type(prompt, `${command}{Enter}`);
   // Each output line is one <p> in the log.
   const logLines = () => Array.from(log.querySelectorAll("p"), (p) => p.textContent);
-  return { user, prompt, log, run, logLines };
+  return { user, prompt, log, run, logLines, navigate };
 }
 
 beforeEach(() => {
@@ -42,6 +54,7 @@ beforeEach(() => {
   // so a fully frozen clock would hang every user-event call.
   vi.useFakeTimers({ shouldAdvanceTime: true });
   router.push.mockReset();
+  router.pathname = "/";
   menuStore.setOpen(false);
 });
 
@@ -115,6 +128,24 @@ describe("Terminal", () => {
     expect(nav()).not.toBeNull();
     await run("MENU OFF");
     expect(nav()).toBeNull();
+  });
+
+  it("clears the screen on a new page but keeps command history", async () => {
+    const { run, logLines, navigate, user, prompt } = setup();
+    await run("HELP");
+    navigate("/skills");
+    expect(logLines()).toEqual(["READY."]);
+    await user.click(prompt);
+    await user.keyboard("{ArrowUp}");
+    expect(prompt).toHaveProperty("value", "HELP");
+  });
+
+  it("does not scroll to the prompt when a new page clears the screen", async () => {
+    const { run, navigate } = setup();
+    await run("HELP");
+    vi.mocked(Element.prototype.scrollIntoView).mockClear();
+    navigate("/skills");
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
   });
 
   it("the hint points to HELP and offers a menu button", () => {

@@ -3,7 +3,7 @@
 // on the server by default.
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { MENU_ID, menuStore } from "@/components/Menu/menuStore";
 import { useMenuOpen } from "@/components/Menu/useMenuOpen";
@@ -20,14 +20,25 @@ const INITIAL_LINES: OutputLine[] = [{ kind: LineKind.Output, text: READY }];
 const MENU_COMMAND = "MENU";
 
 /**
- * The C64 prompt, mounted once in the root layout so its output survives
- * page navigation. A thin renderer: `execute` (pure, tested) decides what
+ * The C64 prompt, mounted once in the root layout (so command history
+ * survives page navigation; the screen itself is cleared on each new page).
+ * A thin renderer: `execute` (pure, tested) decides what
  * happens; this component only shows lines and applies effects.
  */
 export function Terminal() {
   const router = useRouter();
+  const pathname = usePathname();
   const menuOpen = useMenuOpen();
   const [lines, setLines] = useState<OutputLine[]>(INITIAL_LINES);
+  // Landing on a new page clears the screen back to READY. This is React's
+  // "adjust state when a value changes" pattern: compare with the last seen
+  // path during render, instead of a useEffect that would first paint the
+  // old lines and then render again.
+  const [linesPath, setLinesPath] = useState(pathname);
+  if (pathname !== linesPath) {
+    setLinesPath(pathname);
+    setLines(INITIAL_LINES);
+  }
   const [input, setInput] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   // A pending LOAD navigation. Kept in a ref (not state) because changing
@@ -35,6 +46,9 @@ export function Terminal() {
   const pendingNav = useRef<ReturnType<typeof setTimeout> | null>(null);
   // ↑/↓ history. A ref, not state: only the prompt text it produces is shown.
   const history = useRef(emptyHistory);
+  // Set when a command adds output, so only that scrolls to the prompt.
+  // Clearing the screen on a new page must not scroll away from its top.
+  const scrollToPrompt = useRef(false);
 
   const cancelPendingNav = () => {
     if (pendingNav.current) clearTimeout(pendingNav.current);
@@ -61,8 +75,10 @@ export function Terminal() {
     return () => document.removeEventListener("keydown", captureKey);
   }, []);
 
-  // Keep the prompt in view as output grows.
+  // Keep the prompt in view as command output grows.
   useEffect(() => {
+    if (!scrollToPrompt.current) return;
+    scrollToPrompt.current = false;
     inputRef.current?.scrollIntoView({ block: "nearest" });
   }, [lines]);
 
@@ -94,6 +110,7 @@ export function Terminal() {
   function runCommand(raw: string) {
     cancelPendingNav();
     const result = execute(raw, registry, { content: portfolio, menuOpen });
+    scrollToPrompt.current = true;
     setLines((prev) => [...prev, ...result.lines]);
     result.effects?.forEach(applyEffect);
   }
